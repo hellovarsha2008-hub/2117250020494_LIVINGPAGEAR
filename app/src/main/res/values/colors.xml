@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#0284C7</color>
+    <color name="primary_dark">#0369A1</color>
+    <color name="primary_light">#38BDF8</color>
+    <color name="accent">#06B6D4</color>
+
+    <color name="background_dark">#0F172A</color>
+    <color name="background_light">#F8FAFC</color>
+    <color name="card_background">#FFFFFF</color>
+    <color name="card_border">#E2E8F0</color>
+
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_light">#94A3B8</color>
+    <color name="text_white">#FFFFFF</color>
+
+    <color name="heart_red">#E11D48</color>
+    <color name="brain_pink">#9333EA</color>
+    <color name="lungs_blue">#0284C7</color>
+    <color name="kidneys_amber">#D97706</color>
+    <color name="stomach_orange">#EA580C</color>
+    <color name="skeleton_slate">#475569</color>
+
+    <color name="reticle_color">#38BDF8</color>
+    <color name="overlay_scrim">#80000000</color>
+</resources>

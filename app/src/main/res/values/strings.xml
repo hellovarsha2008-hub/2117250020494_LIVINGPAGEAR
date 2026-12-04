@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Living Page AR</string>
+    <string name="app_subtitle">Interactive 3D Human Anatomy Learning</string>
+    <string name="btn_start_scan">Launch 3D AR Viewer</string>
+    <string name="supported_targets_title">3D Anatomy Models</string>
+    <string name="instruction_heading">How to Use</string>
+    <string name="instruction_1">1. Select any organ or system below (or switch inside AR).</string>
+    <string name="instruction_2">2. The 3D AR model appears live in your camera view.</string>
+    <string name="instruction_3">3. Drag to rotate 360°, pinch to zoom, or tap anywhere to place.</string>
+    <string name="instruction_4">4. Tap any 3D part label to read its biological description.</string>
+
+    <string name="ar_hud_hint">Point camera at an anatomy page</string>
+    <string name="ar_status_searching">Searching for anatomy diagrams…</string>
+    <string name="ar_status_tracking">Model anchored! Tap model for details.</string>
+    <string name="permission_camera_rationale">Living Page AR needs camera access to recognize anatomy diagrams and render 3D models.</string>
+    <string name="btn_view_targets">View / Share Target Cards</string>
+    <string name="close">Close</string>
+</resources>

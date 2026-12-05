@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Living Page AR — 3D Human Anatomy</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --glass: rgba(12, 20, 36, 0.78);
+      --glass-border: rgba(56, 189, 248, 0.28);
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #112240 0%, #070d19 75%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none; -webkit-user-select: none;
+    }
+    #cameraFeed {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; z-index: 0; display: none;
+    }
+    #canvasWrap {
+      position: fixed; inset: 0; z-index: 1;
+    }
+    #pinsLayer {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
+    }
+    .pin-label {
+      position: absolute; transform: translate(-50%, -50%);
+      pointer-events: auto; cursor: pointer;
+      background: rgba(10, 18, 34, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      color: #e0f2fe; font-size: 11px; font-weight: 600;
+      padding: 4px 9px; border-radius: 999px;
+      white-space: nowrap; backdrop-filter: blur(8px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .pin-label:hover, .pin-label.active {
+      background: rgba(14, 116, 144, 0.95);
+      border-color: #7dd3fc;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+    .pin-dot {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); margin-right: 5px; vertical-align: middle;
+    }
+
+    .hud-top {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 5;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      pointer-events: none;
+    }
+    .brand {
+      pointer-events: auto; display: flex; align-items: center; gap: 10px;
+      background: var(--glass); border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px); border-radius: 14px; padding: 8px 14px;
+    }
+    .brand-title { font-size: 14px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11px; color: var(--accent); font-weight: 600; }
+    .top-actions {
+      pointer-events: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;
+    }
+    .btn-glass {
+      background: var(--glass); border: 1px solid var(--glass-border);
+      color: var(--text); border-radius: 12px; padding: 8px 12px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      backdrop-filter: blur(12px); transition: all 0.15s ease;
+    }
+    .btn-glass:hover { border-color: var(--accent); background: rgba(14, 116, 144, 0.4); }
+    .btn-glass.active {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: #7dd3fc;
+    }
+
+    .organ-bar {
+      position: fixed; bottom: 14px; left: 12px; right: 12px; z-index: 5;
+      display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px;
+      scrollbar-width: none;
+    }
+    .organ-bar::-webkit-scrollbar { display: none; }
+    .organ-pill {
+      flex: 0 0 auto; cursor: pointer;
+      background: var(--glass); border: 1px solid var(--glass-border);
+      color: var(--muted); border-radius: 999px; padding: 8px 14px;
+      font-size: 12px; font-weight: 600; backdrop-filter: blur(12px);
+      transition: all 0.15s ease;
+    }
+    .organ-pill.active {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff; border-color: #bae6fd;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+    }
+
+    .info-card {
+      position: fixed; left: 12px; bottom: 68px; z-index: 5;
+      width: min(360px, calc(100vw - 24px));
+      max-height: 46vh; overflow-y: auto;
+      background: var(--glass); border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px); border-radius: 16px; padding: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .info-header {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    }
+    .organ-name { font-size: 16px; font-weight: 700; }
+    .organ-system {
+      display: inline-block; margin-top: 3px; font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--accent); background: rgba(56, 189, 248, 0.14);
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .organ-overview {
+      margin-top: 8px; font-size: 12.5px; line-height: 1.45; color: #e2e8f0;
+    }
+    .section-title {
+      margin-top: 10px; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent);
+    }
+    .facts-list {
+      margin-top: 4px; padding-left: 16px; font-size: 11.5px; color: #cbd5e1; line-height: 1.45;
+    }
+    .parts-grid {
+      margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .part-chip {
+      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #e2e8f0; font-size: 11px; font-weight: 600;
+      padding: 4px 9px; border-radius: 8px; cursor: pointer;
+    }
+    .part-chip.active {
+      background: rgba(14, 116, 144, 0.75); border-color: var(--accent); color: #fff;
+    }
+    .part-detail {
+      margin-top: 8px; padding: 9px 10px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 12px; line-height: 1.4; color: #e0f2fe;
+    }
+    .part-detail strong { color: var(--accent); display: block; margin-bottom: 2px; }
+    .collapse-btn {
+      background: transparent; border: none; color: var(--muted);
+      font-size: 13px; cursor: pointer; padding: 2px 6px;
+    }
+    .info-card.collapsed .info-body { display: none; }
+
+    #loadingBadge {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 4; background: var(--glass); border: 1px solid var(--glass-border);
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      backdrop-filter: blur(10px); display: none;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <video id="cameraFeed" autoplay playsinline muted></video>
+  <div id="canvasWrap"></div>
+  <div id="pinsLayer"></div>
+  <div id="loadingBadge">Loading 3D AR Model...</div>
+
+  <div class="hud-top">
+    <div class="brand">
+      <div style="font-size:20px">🫀</div>
+      <div>
+        <div class="brand-title">Living Page AR</div>
+        <div class="brand-sub" id="statusText">Starting AR Camera...</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn-glass" id="btnArCam">📷 AR Camera: OFF</button>
+      <button class="btn-glass active" id="btnLabels">🏷️ Labels: ON</button>
+      <button class="btn-glass active" id="btnAnimate">✨ Animate</button>
+      <button class="btn-glass" id="btnVoice">🔊 Voice</button>
+      <button class="btn-glass" id="btnReset">↺ Reset</button>
+    </div>
+  </div>
+
+  <div class="info-card" id="infoCard">
+    <div class="info-header">
+      <div>
+        <div class="organ-name" id="organName">Loading...</div>
+        <span class="organ-system" id="organSystem">Anatomy</span>
+      </div>
+      <button class="collapse-btn" id="btnCollapse" title="Toggle Description">▼</button>
+    </div>
+    <div class="info-body">
+      <p class="organ-overview" id="organOverview"></p>
+      <div class="section-title">Primary Function</div>
+      <p class="organ-overview" id="organFunction" style="margin-top:3px"></p>
+      <div class="section-title">Key Facts</div>
+      <ul class="facts-list" id="organFacts"></ul>
+      <div class="section-title">3D Part Labels (Tap to inspect)</div>
+      <div class="parts-grid" id="partsGrid"></div>
+      <div class="part-detail" id="partDetail" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="organ-bar" id="organBar"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const EMOJIS = {
+      lungs: '🫁', heart: '🫀', stomach: '🍲', brain: '🧠',
+      skeleton: '💀', intestines: '🌀', kidneys: '🫘'
+    };
+
+    const PIN_COORDS = {
+      lungs:      [[0.0, 0.45, 0.08], [0.0, 0.22, 0.12], [-0.36, -0.05, 0.12], [0.36, -0.05, 0.12]],
+      heart:      [[0.06, 0.42, 0.10], [-0.26, 0.28, 0.12], [0.24, -0.15, 0.18], [-0.24, -0.18, 0.15], [-0.04, 0.22, 0.22]],
+      stomach:    [[-0.08, 0.46, 0.08], [-0.24, 0.24, 0.12], [0.02, -0.02, 0.16], [0.28, -0.22, 0.10]],
+      brain:      [[0.0, 0.24, 0.34], [0.0, 0.36, -0.06], [0.32, 0.02, 0.06], [0.0, 0.04, -0.36], [0.0, -0.26, -0.18]],
+      skeleton:   [[0.0, 0.62, 0.08], [0.0, 0.26, 0.16], [0.0, 0.02, 0.08], [0.0, -0.16, 0.14], [-0.14, -0.48, 0.08]],
+      intestines: [[0.04, 0.22, 0.18], [-0.28, 0.08, 0.12], [0.0, 0.34, 0.14], [0.28, 0.04, 0.12], [0.0, -0.34, 0.12]],
+      kidneys:    [[-0.32, 0.12, 0.12], [-0.22, 0.06, 0.14], [-0.10, -0.26, 0.12], [0.28, 0.12, 0.12]]
+    };
+
+    const canvasWrap = document.getElementById('canvasWrap');
+    const pinsLayer = document.getElementById('pinsLayer');
+    const loadingBadge = document.getElementById('loadingBadge');
+    const cameraFeed = document.getElementById('cameraFeed');
+    const statusText = document.getElementById('statusText');
+    const btnArCam = document.getElementById('btnArCam');
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0.25, 2.75);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvasWrap.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.minDistance = 1.2;
+    controls.maxDistance = 6.0;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    keyLight.position.set(2.5, 4, 3.5);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
+    rimLight.position.set(-3, 1.5, -2.5);
+    scene.add(rimLight);
+
+    const ringGeo = new THREE.RingGeometry(0.68, 0.74, 64);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.55
+    });
+    const pedestal = new THREE.Mesh(ringGeo, ringMat);
+    pedestal.rotation.x = -Math.PI / 2;
+    pedestal.position.y = -0.82;
+    scene.add(pedestal);
+
+    const modelGroup = new THREE.Group();
+    scene.add(modelGroup);
+
+    const loader = new GLTFLoader();
+    const modelCache = new Map();
+    let topics = [];
+    let activeTopic = null;
+    let activePins = [];
+    let showLabels = true;
+    let autoAnimate = true;
+    let camStream = null;
+
+    async function startCamera(silent = false) {
+      if (camStream) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (!silent) alert('Camera API requires HTTPS or localhost.');
+        return;
+      }
+      try {
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } }, audio: false
+          });
+        } catch (_) {
+          camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+        cameraFeed.srcObject = camStream;
+        cameraFeed.style.display = 'block';
+        btnArCam.textContent = '📷 AR Camera: ON';
+        btnArCam.classList.add('active');
+      } catch (err) {
+        if (!silent) alert('Please allow camera permission in your browser.');
+      }
+    }
+
+    function stopCamera() {
+      if (!camStream) return;
+      camStream.getTracks().forEach(t => t.stop());
+      camStream = null;
+      cameraFeed.style.display = 'none';
+      btnArCam.textContent = '📷 AR Camera: OFF';
+      btnArCam.classList.remove('active');
+    }
+
+    async function init() {
+      startCamera(true);
+      const res = await fetch('anatomy_data.json');
+      topics = await res.json();
+      buildOrganBar();
+      const params = new URLSearchParams(window.location.search);
+      const startId = params.get('organ') || 'heart';
+      const first = topics.find(t => t.id === startId) || topics[0];
+      if (first) selectOrgan(first);
+    }
+
+    function buildOrganBar() {
+      const bar = document.getElementById('organBar');
+      bar.innerHTML = '';
+      topics.forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = 'organ-pill';
+        btn.dataset.id = t.id;
+        btn.textContent = `${EMOJIS[t.id] || '🔬'} ${t.name.split(' ')[0]}`;
+        btn.onclick = () => selectOrgan(t);
+        bar.appendChild(btn);
+      });
+    }
+
+    async function selectOrgan(topic) {
+      activeTopic = topic;
+      document.querySelectorAll('.organ-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.id === topic.id);
+      });
+      updateDescriptionUI(topic);
+      await loadOrganModel(topic);
+      buildPins(topic);
+    }
+
+    function updateDescriptionUI(topic) {
+      document.getElementById('organName').textContent = `${EMOJIS[topic.id] || ''} ${topic.name}`;
+      document.getElementById('organSystem').textContent = topic.system;
+      document.getElementById('organOverview').textContent = topic.overview;
+      document.getElementById('organFunction').textContent = topic.primaryFunction || '';
+
+      const factsEl = document.getElementById('organFacts');
+      factsEl.innerHTML = '';
+      (topic.vitalFacts || []).forEach(f => {
+        const li = document.createElement('li');
+        li.textContent = f;
+        factsEl.appendChild(li);
+      });
+
+      const grid = document.getElementById('partsGrid');
+      grid.innerHTML = '';
+      const detail = document.getElementById('partDetail');
+      detail.style.display = 'none';
+
+      (topic.subStructures || []).forEach((part, idx) => {
+        const chip = document.createElement('button');
+        chip.className = 'part-chip';
+        chip.textContent = part.name;
+        chip.onclick = () => selectPart(idx);
+        grid.appendChild(chip);
+      });
+    }
+
+    function selectPart(idx) {
+      if (!activeTopic || !activeTopic.subStructures[idx]) return;
+      const part = activeTopic.subStructures[idx];
+      document.querySelectorAll('.part-chip').forEach((c, i) => c.classList.toggle('active', i === idx));
+      document.querySelectorAll('.pin-label').forEach((p, i) => p.classList.toggle('active', i === idx));
+
+      const detail = document.getElementById('partDetail');
+      detail.style.display = 'block';
+      detail.innerHTML = `<strong>${part.name}</strong>${part.description || part.hint || ''}`;
+    }
+
+    async function loadOrganModel(topic) {
+      loadingBadge.style.display = 'block';
+      while (modelGroup.children.length > 0) {
+        modelGroup.remove(modelGroup.children[0]);
+      }
+      try {
+        let obj = modelCache.get(topic.id);
+        if (!obj) {
+          const gltf = await loader.loadAsync(topic.modelFileName);
+          obj = gltf.scene;
+          const box = new THREE.Box3().setFromObject(obj);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const scale = 1.45 / maxDim;
+          obj.scale.setScalar(scale);
+          obj.position.sub(center.multiplyScalar(scale));
+          modelCache.set(topic.id, obj);
+        }
+        modelGroup.add(obj);
+        statusText.textContent = `3D AR: ${topic.name}`;
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = `Error loading ${topic.id}`;
+      } finally {
+        loadingBadge.style.display = 'none';
+      }
+    }
+
+    function buildPins(topic) {
+      pinsLayer.innerHTML = '';
+      activePins = [];
+      const coords = PIN_COORDS[topic.id] || [];
+      (topic.subStructures || []).forEach((part, idx) => {
+        const c = coords[idx] || [idx % 2 === 0 ? -0.35 : 0.35, 0.3 - idx * 0.18, 0.15];
+        const el = document.createElement('div');
+        el.className = 'pin-label';
+        el.innerHTML = `<span class="pin-dot"></span>${part.name}`;
+        el.onclick = () => selectPart(idx);
+        pinsLayer.appendChild(el);
+        activePins.push({ el, localPos: new THREE.Vector3(c[0], c[1], c[2]) });
+      });
+      pinsLayer.style.display = showLabels ? 'block' : 'none';
+    }
+
+    function updatePinPositions() {
+      if (!showLabels) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const v = new THREE.Vector3();
+      activePins.forEach(({ el, localPos }) => {
+        v.copy(localPos).applyMatrix4(modelGroup.matrixWorld).project(camera);
+        if (v.z > 1) {
+          el.style.display = 'none';
+        } else {
+          el.style.display = 'block';
+          el.style.left = `${(v.x * 0.5 + 0.5) * w}px`;
+          el.style.top = `${(-v.y * 0.5 + 0.5) * h}px`;
+        }
+      });
+    }
+
+    document.getElementById('btnLabels').onclick = (e) => {
+      showLabels = !showLabels;
+      pinsLayer.style.display = showLabels ? 'block' : 'none';
+      e.target.textContent = showLabels ? '🏷️ Labels: ON' : '🏷️ Labels: OFF';
+      e.target.classList.toggle('active', showLabels);
+    };
+
+    document.getElementById('btnAnimate').onclick = (e) => {
+      autoAnimate = !autoAnimate;
+      e.target.textContent = autoAnimate ? '✨ Animate' : '⏸ Static';
+      e.target.classList.toggle('active', autoAnimate);
+    };
+
+    document.getElementById('btnReset').onclick = () => {
+      controls.reset();
+      camera.position.set(0, 0.25, 2.75);
+      modelGroup.rotation.set(0, 0, 0);
+    };
+
+    document.getElementById('btnCollapse').onclick = () => {
+      const card = document.getElementById('infoCard');
+      card.classList.toggle('collapsed');
+      document.getElementById('btnCollapse').textContent = card.classList.contains('collapsed') ? '▲' : '▼';
+    };
+
+    document.getElementById('btnVoice').onclick = () => {
+      if (!activeTopic || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const text = `${activeTopic.name}. ${activeTopic.overview} ${activeTopic.primaryFunction || ''}`;
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    };
+
+    btnArCam.onclick = () => {
+      if (camStream) stopCamera();
+      else startCamera(false);
+    };
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (autoAnimate && activeTopic) {
+        modelGroup.rotation.y += 0.0045;
+        let pulse = 1.0;
+        if (activeTopic.id === 'heart') {
+          const beat = (t % 0.95) / 0.95;
+          if (beat < 0.15) pulse = 1 + 0.045 * Math.sin((beat / 0.15) * Math.PI);
+          else if (beat > 0.22 && beat < 0.36) pulse = 1 + 0.03 * Math.sin(((beat - 0.22) / 0.14) * Math.PI);
+        } else if (activeTopic.id === 'lungs') {
+          pulse = 1 + 0.035 * Math.sin(t * 1.8);
+        }
+        modelGroup.scale.setScalar(pulse);
+        modelGroup.position.y = Math.sin(t * 2.0) * 0.03;
+      }
+      controls.update();
+      modelGroup.updateMatrixWorld(true);
+      updatePinPositions();
+      renderer.render(scene, camera);
+    }
+
+    init();
+    animate();
+  </script>
+</body>
+</html>

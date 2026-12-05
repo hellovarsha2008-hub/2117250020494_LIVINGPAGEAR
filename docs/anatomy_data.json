@@ -1,0 +1,281 @@
+[
+  {
+    "id": "lungs",
+    "name": "Lungs & Respiratory Tree",
+    "system": "Respiratory System",
+    "imageFileName": "lungs_diagram.jpg",
+    "modelFileName": "models/lungs.glb",
+    "physicalWidthMeters": 0.18,
+    "overview": "A pair of spongy, air-filled respiratory organs enclosed within the thoracic cavity on either side of the heart.",
+    "primaryFunction": "Extracts atmospheric oxygen into bloodstream hemoglobin while exhaling metabolic carbon dioxide waste.",
+    "vitalFacts": [
+      "Internal surface area of alveoli is roughly equal to a tennis court.",
+      "Contains over 300 to 500 million microscopic alveoli air sacs.",
+      "Breathes in ~11,000 liters of atmospheric air daily."
+    ],
+    "subStructures": [
+      {
+        "name": "Trachea (Windpipe)",
+        "hint": "Cartilage-ringed airway tube conducting airflow.",
+        "description": "Segmented cartilaginous conduit directing inhaled atmospheric air down from larynx into bronchi."
+      },
+      {
+        "name": "Bronchial Tree",
+        "hint": "Branching conduits distributing air into lung lobes.",
+        "description": "Branching bronchial tree subdividing into micro bronchioles across both lungs."
+      },
+      {
+        "name": "Right Lung Lobe (3 Lobes)",
+        "hint": "Larger lung lobe with 3 expandable segments.",
+        "description": "Provides greater pulmonary volume with superior, middle, and inferior lobes."
+      },
+      {
+        "name": "Left Lung Lobe (2 Lobes)",
+        "hint": "Features cardiac notch indentation to nestle heart.",
+        "description": "Divided into superior and inferior lobes, specifically sculpted around the heart."
+      }
+    ]
+  },
+  {
+    "id": "heart",
+    "name": "Human Heart",
+    "system": "Circulatory System",
+    "imageFileName": "heart_diagram.jpg",
+    "modelFileName": "models/heart.glb",
+    "physicalWidthMeters": 0.15,
+    "overview": "A muscular organ with 4 internal chambers that pumps blood through systemic and pulmonary circulation.",
+    "primaryFunction": "Pumps oxygen-rich blood to the entire body and directs venous blood to lungs for oxygenation.",
+    "vitalFacts": [
+      "Beats approx. 100,000 times per day without stopping.",
+      "Pumps roughly 2,000 gallons (7,500 liters) of blood daily.",
+      "Contains its own pacemaker (SA Node) generating electrical impulses."
+    ],
+    "subStructures": [
+      {
+        "name": "Aorta",
+        "hint": "Main pipeline sending oxygenated blood to all organs.",
+        "description": "The largest systemic artery, rising from the left ventricle and distributing pressurized arterial blood."
+      },
+      {
+        "name": "Superior Vena Cava",
+        "hint": "Primary blue vein returning deoxygenated blood to heart.",
+        "description": "Large venous trunk that collects spent blood from upper body into right atrium."
+      },
+      {
+        "name": "Left Ventricle",
+        "hint": "Most muscular chamber; powers full-body blood circulation.",
+        "description": "Thick-walled myocardial chamber contracting with high force to push blood past the aortic valve."
+      },
+      {
+        "name": "Right Atrium",
+        "hint": "Receives returning venous blood from the body.",
+        "description": "Chamber dedicated to receiving venous return before sending it to pulmonary circulation."
+      },
+      {
+        "name": "Coronary Blood Vessels",
+        "hint": "Nutrient & oxygen supply network feeding heart muscle.",
+        "description": "Surface vascular tree providing constant coronary perfusion to sustain cardiac contractions."
+      }
+    ]
+  },
+  {
+    "id": "stomach",
+    "name": "Stomach & Gastric Anatomy",
+    "system": "Digestive System",
+    "imageFileName": "stomach_diagram.jpg",
+    "modelFileName": "models/stomach.glb",
+    "physicalWidthMeters": 0.16,
+    "overview": "A muscular J-shaped digestive reservoir located on the left side of the upper abdomen.",
+    "primaryFunction": "Secretes powerful gastric acid and digestive enzymes to churn food into liquid chyme.",
+    "vitalFacts": [
+      "Stomach acid pH is 1.5 to 2.5 (strong enough to dissolve soft metals).",
+      "Routinely replaces its protective mucous mucosal lining every few days.",
+      "Expands to accommodate up to 1 liter of food and liquids comfortably."
+    ],
+    "subStructures": [
+      {
+        "name": "Esophageal Junction",
+        "hint": "One-way muscular valve preventing acid reflux.",
+        "description": "The cardiac sphincter opening to let swallowed food enter while snapping shut against acid backwash."
+      },
+      {
+        "name": "Gastric Fundus",
+        "hint": "Upper reservoir storing food and accumulating gas.",
+        "description": "The dome-shaped superior region of the stomach that expands to accommodate meals."
+      },
+      {
+        "name": "Gastric Body & Rugae Folds",
+        "hint": "Muscular folds grinding food with acid and enzymes.",
+        "description": "Wrinkled mucosal folds lining the stomach wall that churn food boluses into liquid chyme."
+      },
+      {
+        "name": "Pyloric Sphincter",
+        "hint": "Metering valve precisely releasing chyme into duodenum.",
+        "description": "Thick circular muscle regulating the measured release of acidic chyme into small intestine."
+      }
+    ]
+  },
+  {
+    "id": "brain",
+    "name": "Human Brain",
+    "system": "Nervous System",
+    "imageFileName": "brain_diagram.jpg",
+    "modelFileName": "models/brain.glb",
+    "physicalWidthMeters": 0.15,
+    "overview": "The control center of the nervous system, with distinct lobes coordinating thought, memory, emotion, and reflexes.",
+    "primaryFunction": "Integrates sensory data, directs conscious motor control, and maintains vital autonomic bodily homeostasis.",
+    "vitalFacts": [
+      "Contains over 86 billion interconnected neurons.",
+      "Consumes 20% of your body's total daily metabolic energy.",
+      "Processes sensory inputs and motor outputs at speeds up to 268 mph."
+    ],
+    "subStructures": [
+      {
+        "name": "Frontal Lobe (Red/Pink)",
+        "hint": "Decision making, motor planning, and reasoning center.",
+        "description": "Controls executive cognition, problem solving, voluntary motor cortex activation, and speech."
+      },
+      {
+        "name": "Parietal Lobe (Blue)",
+        "hint": "Processes physical sensations, touch, and 3D space.",
+        "description": "Houses somatosensory cortex, mapping touch, temperature, pressure, and proprioception."
+      },
+      {
+        "name": "Temporal Lobe (Yellow/Green)",
+        "hint": "Auditory processing, language comprehension, and memory.",
+        "description": "Contains auditory cortex, connects to hippocampus for memory, and houses speech comprehension."
+      },
+      {
+        "name": "Cerebellum (Purple)",
+        "hint": "Master coordinator of balance, posture, and fine motor skills.",
+        "description": "Striped structure underneath cerebrum fine-tuning motor timing and smooth fluid muscle action."
+      },
+      {
+        "name": "Brainstem (Deep Blue)",
+        "hint": "Autonomous autopilot regulating heartbeat and breathing.",
+        "description": "Connecting brain to spinal cord, maintaining life-essential cardiac and respiratory cycles."
+      }
+    ]
+  },
+  {
+    "id": "skeleton",
+    "name": "Skeletal System",
+    "system": "Skeletal System",
+    "imageFileName": "skeleton_diagram.jpg",
+    "modelFileName": "models/skeleton.glb",
+    "physicalWidthMeters": 0.20,
+    "overview": "The articulated framework composed of 206 bones, joints, and connective ligaments.",
+    "primaryFunction": "Provides rigid structural support, shields visceral organs, produces blood cells in marrow, and stores calcium.",
+    "vitalFacts": [
+      "The femur (thigh bone) is the strongest and longest bone in the body.",
+      "Over half of all human bones (106) are located in your hands and feet.",
+      "Stores 99% of the body's total calcium and phosphate reserves."
+    ],
+    "subStructures": [
+      {
+        "name": "Cranium (Skull)",
+        "hint": "Protective rigid helmet shielding the brain.",
+        "description": "Fused plates enclosing the cranial vault and protecting cerebral tissue and facial bones."
+      },
+      {
+        "name": "Thoracic Rib Cage",
+        "hint": "Elastic bony basket shielding heart and lungs.",
+        "description": "12 pairs of articulated ribs expanding during respiration while providing crush protection."
+      },
+      {
+        "name": "Vertebral Column (Spine)",
+        "hint": "Flexible central pillar housing the spinal cord.",
+        "description": "33 stacked vertebrae providing dynamic posture support and spinal cord conduit."
+      },
+      {
+        "name": "Pelvic Girdle",
+        "hint": "Bony basin transmitting upper body weight to limbs.",
+        "description": "Wide basin bones anchoring hip joints and cradling lower abdominal organs."
+      },
+      {
+        "name": "Femur & Limbs",
+        "hint": "Biomechanical levers powering movement and walking.",
+        "description": "Dense cortical bone shafts housing hematopoietically active marrow where red cells are made."
+      }
+    ]
+  },
+  {
+    "id": "intestines",
+    "name": "Large & Small Intestines",
+    "system": "Gastrointestinal System",
+    "imageFileName": "intestines_diagram.jpg",
+    "modelFileName": "models/intestines.glb",
+    "physicalWidthMeters": 0.16,
+    "overview": "The long, coiled tubular digestive tract comprising the small intestine, colon, and rectum.",
+    "primaryFunction": "Absorbs water, vitamins, amino acids, and nutrients into circulation and compacts waste for excretion.",
+    "vitalFacts": [
+      "The small intestine measures about 20 feet (6 meters) in length.",
+      "Lined with millions of microscopic villi that multiply absorption area 60-fold.",
+      "Houses trillions of symbiotic gut microbiome bacteria supporting immunity."
+    ],
+    "subStructures": [
+      {
+        "name": "Transverse Colon",
+        "hint": "Top ribbed arch reabsorbing water & electrolytes.",
+        "description": "Horizontal large intestine arch recovering fluid to prevent dehydration."
+      },
+      {
+        "name": "Small Intestine",
+        "hint": "Prime absorption highway for nutrients and amino acids.",
+        "description": "Convoluted central loops lined with villi absorbing nutrients directly into blood."
+      },
+      {
+        "name": "Ascending Colon",
+        "hint": "Left vertical colon carrying chyme upward.",
+        "description": "Initial large bowel segment receiving liquid contents from the small intestine."
+      },
+      {
+        "name": "Cecum & Appendix",
+        "hint": "Transition junction hosting beneficial gut bacteria reserve.",
+        "description": "Pouch with vermiform appendix harboring lymphoid tissue and probiotic flora."
+      },
+      {
+        "name": "Descending Colon & Rectum",
+        "hint": "Terminal storage chamber equipped with control sphincters.",
+        "description": "Channels solidified waste downward for controlled voluntary evacuation."
+      }
+    ]
+  },
+  {
+    "id": "kidneys",
+    "name": "Kidneys & Excretory System",
+    "system": "Excretory System",
+    "imageFileName": "kidneys_diagram.jpg",
+    "modelFileName": "models/kidneys.glb",
+    "physicalWidthMeters": 0.15,
+    "overview": "Two symmetric bean-shaped retroperitoneal organs resting against the posterior abdominal wall.",
+    "primaryFunction": "Filters metabolic urea, excess salts, and toxic wastes from blood to form urine and regulate hydration.",
+    "vitalFacts": [
+      "Filters about 120-150 quarts of blood every single day.",
+      "Each kidney holds approximately 1 million filtering nephrons.",
+      "Secretes erythropoietin (RBC hormone) and renin (blood pressure enzyme)."
+    ],
+    "subStructures": [
+      {
+        "name": "Adrenal Gland (Yellow)",
+        "hint": "Endocrine cap producing adrenaline, cortisol & aldosterone.",
+        "description": "Hormonal glands positioned on top of each kidney, crucial for stress response and sodium balance."
+      },
+      {
+        "name": "Renal Cortex (Red)",
+        "hint": "Outer filtration zone packed with 1M glomeruli.",
+        "description": "Granular outer region where blood plasma ultrafiltration begins inside Bowman's capsules."
+      },
+      {
+        "name": "Renal Vessels (Blue & Red)",
+        "hint": "Vascular pipeline filtering 20% of cardiac output.",
+        "description": "Renal artery delivers aortic blood; renal vein returns cleansed blood into inferior vena cava."
+      },
+      {
+        "name": "Ureters (Yellow Tubes)",
+        "hint": "Muscular ducts channeling urine down to bladder.",
+        "description": "Peristaltic smooth muscle tubes propelling concentrated urine into the bladder reservoir."
+      }
+    ]
+  }
+]

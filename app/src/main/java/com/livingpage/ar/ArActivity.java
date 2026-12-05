@@ -187,16 +187,21 @@ public class ArActivity extends AppCompatActivity implements SensorEventListener
 
         bindViews();
 
-        if (cn.easyar.Engine.initialize(this, EASYAR_LICENSE_KEY)
-                && cn.easyar.CameraDevice.isAvailable()
-                && cn.easyar.ImageTracker.isAvailable()) {
-            usingEasyAr = true;
-            easyArSession = new EasyArTrackerSession();
-            cameraPreviewView.setVisibility(View.GONE);
-            Log.i(TAG, "EasyAR Sense initialized successfully.");
-        } else {
+        try {
+            if (cn.easyar.Engine.initialize(this, EASYAR_LICENSE_KEY)
+                    && cn.easyar.CameraDevice.isAvailable()
+                    && cn.easyar.ImageTracker.isAvailable()) {
+                usingEasyAr = true;
+                easyArSession = new EasyArTrackerSession();
+                cameraPreviewView.setVisibility(View.GONE);
+                Log.i(TAG, "EasyAR Sense initialized successfully.");
+            } else {
+                usingEasyAr = false;
+                Log.w(TAG, "EasyAR fallback to CameraX: " + cn.easyar.Engine.errorMessage());
+            }
+        } catch (Throwable t) {
             usingEasyAr = false;
-            Log.w(TAG, "EasyAR fallback to CameraX: " + cn.easyar.Engine.errorMessage());
+            Log.w(TAG, "EasyAR native lib unavailable on this ABI, using CameraX fallback.", t);
         }
 
         setupOpenGl3DView();
